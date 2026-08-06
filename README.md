@@ -13,7 +13,7 @@ LC_Solver exhaustively searches for — and certifies the absence of — *prime-
 of the form $n(n+1)$ for a given range of prime-set orders $\omega$.
 
 A positive integer $m$ is **prime-complete** if its set of distinct prime divisors is exactly
-$\{2, 3, 5, \ldots, p_k\}$ for some $k$ — the first $k$ primes with no gaps.
+$\{2, 3, 5, \ldots, p_r\}$ for some $r$ — the first $r$ primes with no gaps (rad(m) is the r'th primorial, P_r).
 Equivalently, $\omega(m) = \pi(\mathrm{gpf}(m))$: the count of distinct prime divisors
 equals the prime-counting index of the greatest prime factor.
 
@@ -25,7 +25,7 @@ n = 1, 2, 3, 5, 8, 9, 14, 15, 20, 24, 35, 80, 125, 224, 384, 440, 539, 714,
     1715, 2079, 2400, 3024, 4374, 9800, 12375, 123200, 194480, 633555
 ```
 
-The last term, $n = 633{,}555$, gives $633555 \times 633556 = 401{,}393{,}062{,}580$,
+The last term, $633{,}555$, gives $633555 \times 633556 = 401{,}393{,}062{,}580$,
 whose prime divisors are $\{2, 3, 5, 7, 11, 13, 17, 19\}$ — the first eight primes.
 This program is part of an ongoing effort to prove that **no further terms exist**.
 
@@ -37,7 +37,7 @@ The algorithm is a specialisation of the classical Størmer–Lehmer Pell enumer
 fuses the smoothness and prime-completeness checks directly into the Pell iterate loop.
 A prime-complete pair of order $\omega$ must be divisible by **every** prime
 $p_1, \ldots, p_\omega$. The Lehmer-Clements idea is to prune, as early as possible, any
-Pell family in which some required prime would necessarily have **zero exponent** — a gap.
+Pell family in which some required prime would necessarily have a **zero exponent** — a gap.
 After $\omega = 6$ such gaps become unavoidable for most families, and the prunable
 fraction grows rapidly with $\omega$.
 
