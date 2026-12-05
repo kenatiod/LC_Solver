@@ -63,6 +63,10 @@ class Tests(unittest.TestCase):
             v7.export_explicit(root,1,3,4,v7.BOUND,f)
             self.assertIn("theorem imported_orderBound : OrderBound 3 633555",f.read_text())
             self.assertEqual(f.read_text().count("⟨"),11)
+            g=root/"CompactRows.lean"
+            v7.export_compact(root,1,3,4,v7.BOUND,g)
+            self.assertIn("theorem imported_compact_orderBound : OrderBound 3 633555",g.read_text())
+            self.assertEqual(g.read_text().count("⟨"),11)
 
 if __name__=="__main__":
     unittest.main()

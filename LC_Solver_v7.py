@@ -11,7 +11,6 @@ cap, not the expanded power. See CERTIFICATES_V7.md.
 from __future__ import annotations
 
 import argparse
-import concurrent.futures as cf
 import gzip
 import hashlib
 import json
@@ -343,6 +342,48 @@ def export_explicit(root,start,stop,size,bound,dest):
     os.replace(tmp,dest)
 
 
+def export_compact(root,start,stop,size,bound,dest):
+    """Export a small complete interval into PR #11's CompactRow format.
+    A single giant Lean module is NOT recommended for order 18; retain
+    the compressed source shards for later sharded verification.
+    """
+    dest=Path(dest)
+    require(not dest.exists(),f"refusing to overwrite {dest}")
+    tmp=dest.with_name(dest.name+".tmp")
+    try:
+        with open(tmp,"w",encoding="utf-8") as f:
+            f.write("import PrimeComplete.CompactPellCertificate\n\n"
+                    "namespace PrimeComplete.PellCertificate.Compact\n\n"
+                    "def importedCompactRows : List CompactRow := [\n")
+            first=True
+            for r,lo,hi,path in shards(root,start,stop,size):
+                for row in read_shard(path,r,lo,hi,bound):
+                    D,Q,x,y,k,B,c=(row[key] for key in ("D","Q","x","y","k","B","c"))
+                    bits=", ".join("true" if b=="1" else "false" for b in bin(int(k))[3:])
+                    factors=", ".join(f"({p}, {e})" for p,e in zip(PRIMES[:r],row["exponents"]))
+                    if not first:
+                        f.write(",\n")
+                    f.write(f"  ⟨{D}, {Q}, {x}, {y}, [{bits}], {B}, {c}, [{factors}]⟩")
+                    first=False
+            f.write("\n]\n")
+            if start==1:
+                f.write(f"\nset_option maxRecDepth 4096 in\nset_option maxHeartbeats 0 in\n"
+                        f"theorem imported_compact_check : CompactCovers {stop} importedCompactRows ∧ "
+                        f"CompactRowsValid {bound} importedCompactRows := by native_decide\n\n"
+                        f"theorem imported_compact_orderBound : OrderBound {stop} {bound} :=\n"
+                        f"  orderBound_of_compactRows (by decide) importedCompactRows "
+                        "imported_compact_check.1 imported_compact_check.2\n")
+            f.write("\nend PrimeComplete.PellCertificate.Compact\n")
+        os.replace(tmp,dest)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
+
+def task(args):
+    return produce_shard(*args)
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--start-order",type=int,default=1)
@@ -353,7 +394,9 @@ def main(argv=None):
     p.add_argument("--backend",choices=("pari","cf"),default="pari")
     p.add_argument("--gp-path",default="gp")
     p.add_argument("--verify-only",action="store_true")
-    p.add_argument("--export-explicit",type=Path)
+    exports=p.add_mutually_exclusive_group()
+    exports.add_argument("--export-explicit",type=Path)
+    exports.add_argument("--export-compact",type=Path)
     args=p.parse_args(argv)
     require(1<=args.start_order<=args.max_order<=18,"orders must be within 1..18")
     require(args.workers>0 and args.shard_size>0,"workers/shard size must be positive")
@@ -365,7 +408,9 @@ def main(argv=None):
     else:
         require(not args.verify_only,"no format manifest")
         atomic_json(config,fixed)
-    if not args.verify_only and not args.export_explicit:
+    require(not (args.export_explicit or args.export_compact) or args.verify_only,
+            "use --verify-only with either exporter")
+    if not args.verify_only:
         jobs=list(shards(args.output,args.start_order,args.max_order,args.shard_size))
         pending=[(r,lo,hi) for r,lo,hi,path in jobs if not resume_valid(path,r,lo,hi)]
         print(f"LC Solver {VERSION}: {len(jobs)-len(pending)}/{len(jobs)} shards already complete; "
@@ -373,18 +418,20 @@ def main(argv=None):
         if pending:
             start=time.monotonic()
             # Mac-compatible spawn, one persistent PARI session per worker.
-            with cf.ProcessPoolExecutor(max_workers=args.workers,mp_context=mp.get_context("spawn"),
+            jobs=((str(args.output),r,lo,hi,BOUND) for r,lo,hi in pending)
+            # Pool context terminates unfinished work on error or Ctrl-C.
+            # Successfully published shards survive and are reused.
+            with mp.get_context("spawn").Pool(processes=args.workers,
                       initializer=init_worker,initargs=(args.backend,args.gp_path)) as pool:
-                futures={pool.submit(produce_shard,str(args.output),r,lo,hi,BOUND):(r,lo,hi)
-                         for r,lo,hi in pending}
-                for i,future in enumerate(cf.as_completed(futures),1):
-                    r,lo,hi,status=future.result()
+                for i,(r,lo,hi,status) in enumerate(pool.imap_unordered(task,jobs,chunksize=1),1):
                     if i%10==0 or i==len(pending):
                         print(f"{i}/{len(pending)} shards; r={r} masks={lo}..{hi-1}; "
                               f"{time.monotonic()-start:.1f}s",flush=True)
     if args.export_explicit:
         require(args.verify_only,"use --verify-only with --export-explicit")
         export_explicit(args.output,args.start_order,args.max_order,args.shard_size,BOUND,args.export_explicit)
+    if args.export_compact:
+        export_compact(args.output,args.start_order,args.max_order,args.shard_size,BOUND,args.export_compact)
     summary=verify(args.output,args.start_order,args.max_order,args.shard_size,BOUND)
     name=f"summary_{args.start_order:02d}_{args.max_order:02d}.json"
     atomic_json(args.output/name,summary)

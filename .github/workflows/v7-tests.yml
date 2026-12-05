@@ -16,3 +16,9 @@ jobs:
       - run: python -m unittest -v test_lc_solver_v7.py
       - run: python LC_Solver_v7.py --backend cf --workers 2 --max-order 6 --shard-size 16 --output /tmp/lc-v7
       - run: python LC_Solver_v7.py --verify-only --max-order 6 --shard-size 16 --output /tmp/lc-v7 --export-explicit /tmp/ImportedRows.lean
+      - run: python LC_Solver_v7.py --verify-only --max-order 6 --shard-size 16 --output /tmp/lc-v7 --export-compact /tmp/CompactRows.lean
+      - name: Test actual PARI/GP backend
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends pari-gp
+          python LC_Solver_v7.py --backend pari --workers 2 --max-order 6 --shard-size 16 --output /tmp/lc-v7-pari

@@ -34,7 +34,7 @@ Copy the entire output directory, including each .jsonl.gz file, its
 and total data could be large. Even the squarefree base Pell units may
 be very large at order 18; no runtime/storage guarantee is made.
 Separate shards, smaller shard sizes chosen at the beginning, or an
-external archive may be necessary. Do not change shard size mid-run.
+external archive may be necessary. Do not change shard size mid-run. Ctrl-C stops unfinished work; rerun to resume.
 
 ## Certificate schema lc-pell-cap-v1
 
@@ -83,8 +83,12 @@ lake env lean /path/to/ImportedRows.lean
 
 Explicit export can be prohibitively large. It emits a proof of coverage
 and validity only for complete orders starting at 1 through at most 13,
-the current verified support-table limit. A separate extension of the
-Lean checker will cover through 18 and accept compact records directly.
+the current verified support-table limit. A separate [Lean PR #11](https://github.com/kenatiod/PrimeCompleteLean/pull/11)
+implements the compact checker and extends the order table through 18.
+For a small test, use `--verify-only --export-compact CompactRows.lean` on that
+branch once verified. Do not expand the entire order-18 archive into a
+single Lean source module: retain its compressed shards for independent
+sharded verification.
 
 ## Trust
 
