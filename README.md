@@ -1,5 +1,9 @@
 # LC_Solver
 
+## Version 7 — proof-producing certificate generator
+
+[LC_Solver_v7.py](LC_Solver_v7.py) generates resumable compact Pell divisor-cap certificates through order 18, preserving the v6.6 solver unchanged. See [CERTIFICATES_V7.md](CERTIFICATES_V7.md) for commands, certificate format, trust distinctions and explicit Lean export. The compact format requires its own Lean checker; Python verification is not a Lean proof.
+
 **Lehmer-Clements enumerator for prime-complete products of consecutive integers**
 
 By Ken Clements · Lehmer-Clements algorithm first described: May 1, 2026
