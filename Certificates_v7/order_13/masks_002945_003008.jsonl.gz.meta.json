@@ -1,0 +1,14 @@
+{
+  "bytes": 9969,
+  "hi": 3009,
+  "hits": [],
+  "lo": 2945,
+  "max_B": "38648610",
+  "max_k": "2520",
+  "max_unit_digits": 503,
+  "r": 13,
+  "rows": 64,
+  "schema": "lc-pell-cap-v1",
+  "sha256": "2de0e748fcc1dbdac6760d7d74a58be16b491caebeffd197cdf04865cb28532e",
+  "version": "7.0"
+}
