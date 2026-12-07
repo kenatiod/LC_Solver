@@ -29,9 +29,39 @@ n = 1, 2, 3, 5, 8, 9, 14, 15, 20, 24, 35, 80, 125, 224, 384, 440, 539, 714,
     1715, 2079, 2400, 3024, 4374, 9800, 12375, 123200, 194480, 633555
 ```
 
-The last term, $633{,}555$, gives $633555 \times 633556 = 401{,}393{,}062{,}580$,
+The last term, $633{,}555$, gives $633555 \times 633556 = 401{,}392{,}571{,}580$,
 whose prime divisors are $\{2, 3, 5, 7, 11, 13, 17, 19\}$ — the first eight primes.
 This program is part of an ongoing effort to prove that **no further terms exist**.
+
+---
+
+## Role in the two-track research program
+
+LC_Solver supplies the finite-order certificates for **Track 2** of the
+[PrimeCompleteLean](https://github.com/kenatiod/PrimeCompleteLean) project.
+The order-1 through order-13 production archive (16,369 rows) has been
+independently checked by Lean. Together with the exact finite catalogue,
+this proves that **if A118478(r) > A002072(r) for every r > 13, then A141399
+has exactly 28 terms, with greatest term 633555**. The Wall hypothesis
+itself remains open.
+
+**Track 1** supplies the complementary analytic result: assuming the x1z
+specialization of the Lagarias–Soundararajan xyz conjecture, the Wall
+eventually holds at every sufficiently large order. This has also passed
+Lean compilation and the standard-only axiom audit; it does not identify
+the onset as order 14.
+
+**Track 1 establishes why there should eventually be a permanent Wall.
+Track 2 establishes exactly what follows if that permanent Wall begins
+where our computations suggest it does.**
+
+See the [two-track position statement](https://github.com/kenatiod/PrimeCompleteLean/blob/cc3b7b54e68b5ba9bde2abb018260628d4ecd2ad/README.md#the-relationship-between-our-two-research-tracks),
+the [verified conditional closure](https://github.com/kenatiod/PrimeCompleteLean/blob/1e449a4d0e5317e17427fe80f605bb2ce36dce2f/docs/A141399.md),
+and the [eventual-Wall proof](https://github.com/kenatiod/PrimeCompleteLean/blob/f8372b606f8cf2361dd442193427c25a744fccb3/PrimeComplete/Track1/EventualWall.lean).
+The [reproduction package](https://github.com/kenatiod/PrimeCompleteLean/tree/main/reproduce)
+checks the pinned proof and order-13 certificate archive. Certificates
+through order 18 are supplementary to the conditional closure theorem;
+no higher-order certificate is required for that implication.
 
 ---
 
@@ -114,8 +144,8 @@ a halving roughly every 1.65 levels.
 In logarithmic terms, per unit increase in $\omega$ the discriminant count contributes
 $+\log 2 \approx +0.69$ while the survival rate contributes about $-1.11$, for a net
 $-0.42$: **the rank-LCM survival rate decays faster than the discriminant count grows.**
-Only $\omega = 8$ produces a smooth pair at all (the terminal 633555); every later level
-checked is empty.
+Among the orders in this table, only $\omega = 8$ produces a prime-complete pair
+(the candidate terminal value 633555); every later level checked has no prime-complete hit.
 
 This points to a combinatorial route to the termination theorem: a bound showing
 $S(\omega) = 0$ for all $\omega$ beyond an explicit threshold — a statement about the
